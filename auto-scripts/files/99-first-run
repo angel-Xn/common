@@ -35,7 +35,7 @@ fi
 # 如果存在 /usr/share/ucode/luci/version.uc，则进行修改
 if [ -f "/usr/share/ucode/luci/version.uc" ]; then
 	sed -i '/export const revision/d' "/usr/share/ucode/luci/version.uc"
-	echo "export const revision = 'ZHUJI_MING - LUCI_EDITION', branch = '';" >> "/usr/share/ucode/luci/version.uc"
+	echo "export const revision = 'ZHUJI_MING - LUCI_EDITION', branch = 'ZHUJI_MING LUCI_EDITION';" >> "/usr/share/ucode/luci/version.uc"
 fi
 
 # 从 /etc/openwrt_release 中删除 DISTRIB_SOURCECODE 行并添加新的

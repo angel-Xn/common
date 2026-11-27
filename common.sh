@@ -228,6 +228,11 @@ for _mf in "${HOME_PATH}/feeds/danshui/luci-app-store/luci/luci-app-store/src/Ma
   [[ -f "${_mf}" ]] && sed -i 's#\.$(lang)\.lmo#.$(firstword $(LUCI_LC_ALIAS.$(lang)) $(lang)).lmo#g' "${_mf}"
 done
 
+# Tailscale 菜单归类修正（幂等）：上游 luci feed 把它挂在 admin/services 下，
+# 应归入 admin/vpn 分类（与 ZeroTier 同类；admin/vpn 父节点 luci-base.json 已定义）
+_ts_menu="${HOME_PATH}/feeds/luci/applications/luci-app-tailscale-community/root/usr/share/luci/menu.d/luci-app-tailscale-community.json"
+[[ -f "${_ts_menu}" ]] && sed -i 's#"admin/services/tailscale"#"admin/vpn/tailscale"#g' "${_ts_menu}"
+
 # 更新feeds后再次修改补充
 cd ${HOME_PATH}
 z="luci-theme-argon,luci-app-argon-config,luci-theme-Butterfly,luci-theme-netgear,luci-theme-atmaterial, \
@@ -567,9 +572,15 @@ fi
 if [[ "${Customized_Information}" == "0" ]] || [[ -z "${Customized_Information}" ]]; then
   echo "不进行,个性签名设置"
 elif [[ -n "${Customized_Information}" ]]; then
-  echo "[ -f '/usr/lib/os-release' ] && sed -i \"s?RELEASE=.*?RELEASE=\\\"${Customized_Information} @ OpenWrt\\\"?g\" '/usr/lib/os-release'" >> "${DEFAULT_PATH}"
+  # 2026-11-27 修概览页固件版本显示不完整：
+  # ①首启时组合真实发行版号进 DISTRIB_DESCRIPTION（REL=设备端读 DISTRIB_RELEASE），
+  #   避免签名覆盖后只剩日期没有版本号；
+  # ②version.uc branch 置空导致概览页版本尾部只剩 " / "（LuCI 版本位丢失），已在 99-first-run 模板修复。
+  echo "SIG='${Customized_Information}'" >> "${DEFAULT_PATH}"
+  echo "REL=\"\$(grep -m1 '^DISTRIB_RELEASE' /etc/openwrt_release | cut -d= -f2 | tr -d \"'\")\"" >> "${DEFAULT_PATH}"
+  echo "[ -f '/usr/lib/os-release' ] && sed -i \"s?RELEASE=.*?RELEASE=\\\"OpenWrt \${REL} · \${SIG}\\\"?g\" '/usr/lib/os-release'" >> "${DEFAULT_PATH}"
   echo "sed -i '/DISTRIB_DESCRIPTION/d' /etc/openwrt_release" >> "${DEFAULT_PATH}"
-  echo "echo \"DISTRIB_DESCRIPTION='${Customized_Information} @ OpenWrt '\" >> /etc/openwrt_release" >> "${DEFAULT_PATH}"
+  echo "echo \"DISTRIB_DESCRIPTION='OpenWrt \${REL} · \${SIG} '\" >> /etc/openwrt_release" >> "${DEFAULT_PATH}"
   echo "个性签名[${Customized_Information}]增加完成"
 fi
 
