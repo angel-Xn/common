@@ -188,8 +188,11 @@ else
   gitsvn https://github.com/angel-Xn/common/tree/main/luci-theme-argon-18.06 "${HOME_PATH}/package/luci-theme-argon"
 fi
 
-echo "src-git danshui https://github.com/angel-Xn/openwrt-package.git;$SOURCE" >> "${HOME_PATH}/feeds.conf.default"
-echo "src-git dstheme https://github.com/angel-Xn/openwrt-package.git;$THEME_BRANCH" >> "${HOME_PATH}/feeds.conf.default"
+# danshui feed 保留注释(暂不启用,编译链不再依赖 281677160/openwrt-package;需要时去掉行首#即可恢复)
+#echo "src-git danshui https://github.com/angel-Xn/openwrt-package.git;$SOURCE" >> "${HOME_PATH}/feeds.conf.default"
+#echo "src-git dstheme https://github.com/angel-Xn/openwrt-package.git;$THEME_BRANCH" >> "${HOME_PATH}/feeds.conf.default"
+# iStore 官方源(luci-app-store/luci-lib-taskd/luci-lib-xterm/taskd 四件套)
+echo "src-git istore https://github.com/istoreos/istore.git;main" >> "${HOME_PATH}/feeds.conf.default"
 [[ "${OpenClash_branch}" == "1" ]] && echo "src-git OpenClash https://github.com/vernesong/OpenClash.git;master" >> "${HOME_PATH}/feeds.conf.default"
 [[ "${OpenClash_branch}" == "2" ]] && echo "src-git OpenClash https://github.com/vernesong/OpenClash.git;dev" >> "${HOME_PATH}/feeds.conf.default"
 
@@ -220,11 +223,11 @@ else
 fi
 
 # iStore/taskd 中文 lmo 命名修复（幂等，防同步源覆盖回退）：
-# lede 的 luci.mk(openwrt-25.12) 把 po 目录 zh-cn 折叠映射为 zh_Hans，而 danshui 源这两个包的
+# lede 的 luci.mk(openwrt-25.12) 把 po 目录 zh-cn 折叠映射为 zh_Hans，而 istore 源这两个包的
 # 自定义 src/Makefile 用 $(lang) 直接拼 lmo 文件名，只会生成 *.zh_Hans.lmo；
 # LuCI 运行时按语言键 zh-cn 加载 *.zh-cn.lmo，故界面英文。输出名改用 LuCI 语言代码（zh_Hans→zh-cn）。
-for _mf in "${HOME_PATH}/feeds/danshui/luci-app-store/luci/luci-app-store/src/Makefile" \
-           "${HOME_PATH}/feeds/danshui/luci-app-store/luci/luci-lib-taskd/src/Makefile"; do
+for _mf in "${HOME_PATH}/feeds/istore/luci/luci-app-store/src/Makefile" \
+           "${HOME_PATH}/feeds/istore/luci/luci-lib-taskd/src/Makefile"; do
   [[ -f "${_mf}" ]] && sed -i 's#\.$(lang)\.lmo#.$(firstword $(LUCI_LC_ALIAS.$(lang)) $(lang)).lmo#g' "${_mf}"
 done
 
@@ -238,7 +241,7 @@ cd ${HOME_PATH}
 z="luci-theme-argon,luci-app-argon-config,luci-theme-Butterfly,luci-theme-netgear,luci-theme-atmaterial, \
 luci-theme-rosy,luci-theme-darkmatter,luci-theme-infinityfreedom,luci-theme-design,luci-app-design-config, \
 luci-theme-bootstrap-mod,luci-theme-freifunk-generic,luci-theme-opentomato,luci-theme-kucat, \
-luci-app-eqos,adguardhome,luci-app-adguardhome,mosdns,luci-app-mosdns,luci-app-openclash, \
+luci-app-eqos,mosdns,luci-app-mosdns,luci-app-openclash, \
 luci-app-gost,gost,luci-app-smartdns,smartdns,luci-app-wizard,luci-app-msd_lite,msd_lite, \
 luci-app-ssr-plus,luci-app-passwall,luci-app-passwall2,shadowsocksr-libev,v2dat,v2ray-geodata, \
 luci-app-wechatpush,v2ray-core,v2ray-plugin,v2raya,xray-core,xray-plugin,luci-app-alist,alist"
